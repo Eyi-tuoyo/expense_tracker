@@ -1,0 +1,34 @@
+CREATE TABLE users(
+    userID INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT NOT NULL,
+    password VARCHAR() NOT NULL,
+    created_at DATETIME NOT NULL,
+    updated_at DATETIME NOT NULL
+);
+
+CREATE TABLE Categories(
+    categoriesID INTEGER PRIMARY KEY AUTOINCREMENT,
+    category-name TEXT NOT NULL,
+    userID INTEGER NOT NULL,
+    FOREIGN KEY (userID) REFERENCES users(userID)
+);
+
+CREATE TABLE Expenses(
+    ExpensesID INTEGER PRIMARY KEY AUTOINCREMENT,
+    userID INTEGER NOT NULL,
+    categoriesID INTEGER NOT NULL,
+    Amount FLOAT NOT NULL,
+    note TEXT NOT NULL,
+    FOREIGN KEY (userID) REFERENCES users (userID),
+    FOREIGN KEY (categoriesID) REFERENCES CATEGORIES(categoriesID)
+);
+
+CREATE TABLE Budget(
+    BudgetID INTEGER PRIMARY KEY AUTOINCREMENT,
+    userID INTEGER NOT NULL,
+    categoriesID INTEGER NOT NULL,
+    month DATE NOT NULL,
+    limit FLOAT NOT NULL,
+    FOREIGN KEY (userID) REFERENCES users (userID),
+    FOREIGN KEY (categoriesID) REFERENCES CATEGORIES(categoriesID)
+)
