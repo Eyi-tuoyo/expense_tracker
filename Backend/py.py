@@ -1,11 +1,14 @@
-from flask import Flask, request, jsonify
-from flask_cors import CORS
-import sqlite3
+@app.route("/expenses/<int:expense_id>", methods = ["DELETE"])
+def delete_expense(expense_id):
+    conn = get_db()
+    cursor = conn.cursor()
 
-app = Flask (__name__)
-CORS(app)
+    cursor.execute("DELETE FROM Expenses Where ExpensesID = ?", (expense_id,))
+    conn.commit
 
-@app.route("/home", methods =["POST"])
-def user():
-    data = request.get_json()
+    if cursor.rowcount == 0:
+        conn.close()
+        return jsonify({"error": "Expense not found"}), 404
     
+    conn.close()
+    return jsonify({"msg": "Expense deleted"})
