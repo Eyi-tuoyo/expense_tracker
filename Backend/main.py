@@ -42,13 +42,13 @@ def create_category():
     return jsonify({"id": categoryId, "category_name": category_name}), 201
 
 
-@app.route("/categories", methods = ["GET"])
+@app.route("/get_categories", methods = ["GET"])
 def get_category():
     user_id = request.args.get("userID")
 
     conn = get_db()
     cursor = conn.cursor()
-    cursor.execute("SELECT id, category_name FROM categories WHERE userID = ?",(user_id,))
+    cursor.execute("SELECT categoriesID, category_name FROM categories WHERE userID = ?",(user_id,))
 
     rows = cursor.fetchall()
     conn.close()
@@ -101,13 +101,13 @@ def create_expenses():
     return jsonify({"id": expense_id}), 201
 
 
-app.route("/expenses/<int:expense_id>", methods = ["DELETE"])
+@app.route("/expenses/<int:expense_id>", methods = ["DELETE"])
 def delete_expense(expense_id):
 
     conn = get_db()
     cursor = conn.cursor()
 
-    cursor.execute("DELETE FROM Expense WHERE ExpensesID = ?", (expense_id))
+    cursor.execute("DELETE FROM Expenses WHERE ExpensesID = ?", (expense_id))
     conn.commit()
 
     if cursor.rowcount == 0:
@@ -116,6 +116,29 @@ def delete_expense(expense_id):
     conn.close()
     return jsonify({"msg": "Expense deleted"}), 200
 
-    
+
+@app.route("/expenses", methods=["GET"])
+def get_expenses():
+    user_id = request.args.get("userID")
+
+    conn = get_db()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT ExpensesID, Amount, note
+        FROM Expenses
+        WHERE userID = ?
+    """, (user_id,))
+
+    rows = cursor.fetchall()
+    conn.close()
+
+    return jsonify([
+        {"id": r[0], "amount": r[1], "note": r[2]}
+        for r in rows
+    ])
+
+
+
 if __name__ == "__main__":
     app.run()
