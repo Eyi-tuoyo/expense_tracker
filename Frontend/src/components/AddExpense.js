@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-function AddExpense() {
+function AddExpense({ refreshExpenses }) {
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
   const [categoryId, setCategoryId] = useState("");
@@ -8,7 +8,7 @@ function AddExpense() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const res = await fetch("http://127.0.0.1:5000/expenses", {
+    await fetch("http://127.0.0.1:5000/expenses", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
@@ -21,8 +21,7 @@ function AddExpense() {
       })
     });
 
-    const data = await res.json();
-    console.log(data);
+    refreshExpenses();   // ← THIS is the key line
   };
 
   return (
@@ -40,7 +39,7 @@ function AddExpense() {
       />
 
       <input
-        placeholder="Category"
+        placeholder="Category ID"
         value={categoryId}
         onChange={(e) => setCategoryId(e.target.value)}
       />
